@@ -1,0 +1,12 @@
+---
+description: FastAPI conventions for Learner backend
+globs: backend/**/*.py
+alwaysApply: false
+---
+
+# Learner FastAPI
+
+- Keep routes under `/api/` to match Nginx `location /api/`.
+- Prefer dependency-injected settings (env) for `OPENROUTER_API_KEY` and DB URL; never log secrets.
+- Use `APIRouter` per domain (`topics`, `review`, `answers`) when the module grows; start from `main.py` for small changes.
+- When adding SQLAlchemy + asyncpg, align `DATABASE_URL` with `postgresql+asyncpg://…` from Compose.

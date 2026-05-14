@@ -1,0 +1,12 @@
+---
+description: Next.js App Router + shadcn/ui for Learner frontend
+globs: frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Learner frontend
+
+- **App Router** (`frontend/src/app`). Metadata and layouts stay server components unless they need client hooks.
+- **shadcn/ui only** for interactive UI: compose `Card`, `Button`, `Tabs`, `Skeleton`, etc. Add with `npx shadcn@latest add <name>`; see `frontend/components.json`.
+- Use **semantic Tailwind tokens** (`bg-background`, `text-muted-foreground`, `border-border`) and **`cn()`** for conditional classes — avoid raw palette colors on components.
+- **Data fetching**: call same-origin `/api/...` from the client; keep OpenRouter and DB access on the server.
