@@ -1,54 +1,75 @@
 ---
 name: learner-stack
 description: >-
-  Guides implementation of the Learner app: three card types (concept, vocabulary,
-  cloze) with distinct prompts and UI; FastAPI routes under /api; OpenRouter via
-  OpenAI-compatible client and env-driven model; simplified SM-2 updates on
-  answers; PostgreSQL schema for users, topics, cards, answers, card_schedule.
-  UI uses Next.js App Router with shadcn/ui (compose Card, Tabs, Button, etc.;
-  add components with npx shadcn@latest add). Use when working on Learner,
-  flashcards, spaced repetition, SM-2, OpenRouter, or learner API routes.
+  Guides implementation of the Learner app: Feynman explain-first review with
+  OpenRouter grading; three card types (concept, vocabulary, cloze) with
+  front=prompt and back=reference; strict pass gate before SM-2 advances;
+  FastAPI routes under /api; PostgreSQL/SQLite; Next.js + shadcn/ui. Use when
+  working on Learner, Feynman technique, explanations, spaced repetition,
+  SM-2, OpenRouter, or learner API routes.
 disable-model-invocation: true
 ---
 
 # Learner stack
 
+## Deck size
+
+- **New topic / learn**: default **1** practice question unless the user explicitly asks for multiple (e.g. “5 French words”).
+- **Add more**: `POST /api/topics/{id}/add` — same rule; use “Add a question” on the deck page.
+
+## Feynman loop
+
+1. Learner sees **prompt** (`cards.front`) — never the reference before submit.
+2. Learner submits explanation → `POST /api/explanations`.
+3. `grading.py` returns JSON: `passed`, `score`, `gaps`, `feedback`.
+4. Backend enforces pass: `score >= FEYNMAN_PASS_SCORE` (default 7) and `gaps` empty.
+5. SM-2 updates with `correct=passed` only — no manual bypass.
+
 ## Card types
 
-| Type | Front | Back | Notes |
-|------|--------|------|--------|
-| `concept` | Question | Explanation | Follow-up goes deeper |
-| `vocabulary` | Word in sentence | Meaning + etymology + hook | Optional `memory_hook` |
-| `cloze` | Text with blank | Full text | Often `answer` for blanked token |
+| Type | front (prompt) | back (reference) |
+|------|----------------|------------------|
+| `concept` | “Explain …” | Canonical explanation |
+| `vocabulary` | Explain word in context | Meaning, etymology, hook |
+| `cloze` | Explain blank + idea | Full sentence + why |
 
-Keep `card_type` consistent from `topics` → `cards` → prompts → UI tabs.
+`memory_hook` optional, mainly vocabulary. Generation in `generation.py` must follow these semantics.
 
 ## OpenRouter
 
 - Base URL: `https://openrouter.ai/api/v1`
-- Server-only secret: `OPENROUTER_API_KEY` (never `NEXT_PUBLIC_*`).
-- Model from `OPENROUTER_MODEL` (default e.g. `anthropic/claude-sonnet-4-5`).
-- Use the official OpenAI Python client pointed at OpenRouter; return **strict JSON** from generation endpoints and validate with Pydantic.
+- Server-only: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`
+- Used for **generation** and **grading** — never `NEXT_PUBLIC_*`
+- Strict JSON + Pydantic validation
 
-## API surface (target)
+## Tags
 
-- `POST /api/topics`, `GET /api/topics`
-- `POST /api/topics/{id}/generate`, `GET /api/topics/{id}/cards`
-- `GET /api/review`, `POST /api/answers`, `GET /api/progress`
+- Max **3 tags per deck**; unique per user on normalized name.
+- AI returns 1–3 tags in `interpret_learning_intent` on create; merged on reuse (cap 3).
+- **Semantic reuse**: `tag_match.py` + existing catalog in prompts; `get_or_create_tag` won't duplicate French / french / French language.
+- `POST /api/tags/backfill` — AI-tag untagged decks (Decks page button).
+- `GET/POST/PATCH/DELETE /api/tags`; `PUT /api/topics/{id}/tags` with `{ tag_ids }`.
+- `GET /api/topics?tag_id=` or `?untagged=true` to filter decks.
 
-Bootstrap ships with `GET /api/health` only — extend in `backend/main.py` (split routers when it grows).
+## API surface
+
+- `POST /api/topics`, `GET /api/topics`, `GET /api/topics/{id}`, `GET /api/topics/{id}/cards`
+- `POST /api/topics/{id}/generate`
+- `GET /api/review` — `ReviewItem` with `prompt` only (no `back`)
+- `POST /api/explanations` — grade, persist `Explanation`, SM-2
+- `GET /api/progress` — includes `explanations_total`, `explanations_passed`
+- `POST /api/answers` — **410 deprecated**
 
 ## SM-2 (simplified)
 
-- Fields: `ease_factor` (initial ~2.5), `interval_days`, `next_review_at`.
-- Correct → increase interval; incorrect → reset interval (~1 day), lower ease slightly if you extend the algorithm.
+- `ease_factor`, `interval_days`, `next_review_at` on `card_schedules`
+- Pass → longer interval; fail → ~1 day, ease down
 
 ## Frontend
 
-- **shadcn/ui** + Tailwind v4; config in `frontend/components.json`.
-- Prefer semantic tokens (`bg-background`, `text-muted-foreground`) and `cn()` from `@/lib/utils`.
-- Add UI primitives with `npx shadcn@latest add …` (match project package manager).
+- Review page: textarea → submit → feedback/gaps/reference — **no self-grade buttons**
+- shadcn/ui + semantic tokens; `npx shadcn@latest add …`
 
 ## Deploy
 
-- Compose publishes `3001` (Next) and `8001` (FastAPI). Host Nginx proxies `learner.shanejames.dev` and `/api/` → see `infra/nginx/` and `scripts/vps/`.
+- Compose: `3001` (Next), `8001` (FastAPI). Nginx: `infra/nginx/`, `scripts/vps/`.

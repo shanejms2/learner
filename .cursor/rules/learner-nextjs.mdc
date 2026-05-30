@@ -7,6 +7,7 @@ alwaysApply: false
 # Learner frontend
 
 - **App Router** (`frontend/src/app`). Metadata and layouts stay server components unless they need client hooks.
-- **shadcn/ui only** for interactive UI: compose `Card`, `Button`, `Tabs`, `Skeleton`, etc. Add with `npx shadcn@latest add <name>`; see `frontend/components.json`.
-- Use **semantic Tailwind tokens** (`bg-background`, `text-muted-foreground`, `border-border`) and **`cn()`** for conditional classes — avoid raw palette colors on components.
-- **Data fetching**: call same-origin `/api/...` from the client; keep OpenRouter and DB access on the server.
+- **Review = Feynman**: explain prompt → textarea → `POST /api/explanations` → feedback/gaps/reference. No self-grade Good/Again controls.
+- **shadcn/ui only** for interactive UI. Add with `npx shadcn@latest add <name>`; see `frontend/components.json`.
+- Semantic Tailwind tokens and `cn()`. Shared API types in `frontend/src/lib/types.ts`.
+- Call same-origin `/api/...` from the client; OpenRouter and DB stay server-side.

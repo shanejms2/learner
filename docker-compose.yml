@@ -1,12 +1,20 @@
 services:
   frontend:
-    build: ./frontend
+    restart: unless-stopped
+    build:
+      context: ./frontend
+      args:
+        # Empty in production .env → same-origin /api via Nginx; unset locally → host port.
+        NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE-http://127.0.0.1:8001}
     ports:
       - "3001:3000"
     environment:
-      - NODE_ENV=production
+      NODE_ENV: production
+      # Server-side middleware auth check (avoid public HTTPS hairpin from container)
+      INTERNAL_API_BASE: http://backend:8000
 
   backend:
+    restart: unless-stopped
     build: ./backend
     ports:
       - "8001:8000"
@@ -16,6 +24,7 @@ services:
       DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD}@db:5432/learner
 
   db:
+    restart: unless-stopped
     image: postgres:16-alpine
     volumes:
       - postgres_data:/var/lib/postgresql/data

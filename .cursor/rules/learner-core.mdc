@@ -9,3 +9,7 @@ alwaysApply: true
 - **Secrets**: never commit `.env`. Copy `.env.example` → `.env` on the server; `chmod 600 .env`. OpenRouter key and DB password live only server-side or in CI secrets.
 - **Compose ports**: host `3001` → Next, `8001` → FastAPI, Postgres on `127.0.0.1:5432` only. Match Nginx upstreams in `infra/nginx/learner.shanejames.dev.conf`.
 - **API from browser**: same-origin `/api/...` behind Nginx; do not expose service tokens to `NEXT_PUBLIC_*`.
+- **Feynman core**: `cards.front` = explain prompt, `cards.back` = reference (grading only). Review uses `POST /api/explanations`.
+- **Deploy after code changes**: The running stack uses baked images (no source bind mounts). After any `frontend/` or `backend/` change, rebuild and restart before considering the task done:
+  `cd ~/projects/learner && docker compose up -d --build`
+  Use `docker compose up -d --build frontend` (or `backend`) when only one service changed.

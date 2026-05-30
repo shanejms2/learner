@@ -7,6 +7,7 @@ alwaysApply: false
 # Learner FastAPI
 
 - Keep routes under `/api/` to match Nginx `location /api/`.
-- Prefer dependency-injected settings (env) for `OPENROUTER_API_KEY` and DB URL; never log secrets.
-- Use `APIRouter` per domain (`topics`, `review`, `answers`) when the module grows; start from `main.py` for small changes.
-- When adding SQLAlchemy + asyncpg, align `DATABASE_URL` with `postgresql+asyncpg://…` from Compose.
+- Feynman grading in `grading.py`; persist via `POST /api/explanations`. Never expose `cards.back` in `GET /api/review`.
+- SM-2 advances only when grader `passed` is true (enforced in `grading.enforce_pass` + handler).
+- Env: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `FEYNMAN_PASS_SCORE` (default 7). Never log secrets.
+- Routers: `topics`, `review`, `explanations`. `POST /api/answers` stays 410 deprecated.

@@ -17,7 +17,7 @@ docker compose exec -T db pg_dump -U postgres learner | gzip -9 > "learner-$(dat
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
-cd /home/shane/projects/learner
+cd ~/projects/learner
 /usr/bin/docker compose exec -T db pg_dump -U postgres learner | gzip -9 > "/var/backups/learner-$(date -u +%Y%m%dT%H%MZ).sql.gz"
 find /var/backups -name 'learner-*.sql.gz' -mtime +14 -delete
 ```

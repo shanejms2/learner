@@ -1,5 +1,21 @@
 # Learner
 .env
 .env.local
+.env.*.local
 *.log
 .DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+backend/learner.db
+
+# Node / Next.js (belt-and-suspenders alongside frontend/.gitignore)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+
+# Docker
+postgres_data/

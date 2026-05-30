@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-inter);
+  --font-heading: var(--font-inter);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,6 +39,11 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-pass: var(--pass);
+  --color-warn: var(--warn);
+  --color-progress: var(--progress);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -81,6 +86,11 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --cta: oklch(0.35 0.04 75);
+  --cta-foreground: oklch(0.98 0.01 90);
+  --pass: oklch(0.72 0.17 155);
+  --warn: oklch(0.75 0.14 75);
+  --progress: oklch(0.55 0.02 250);
 }
 
 .dark {
@@ -115,6 +125,251 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --cta: oklch(0.92 0.04 90);
+  --cta-foreground: oklch(0.2 0.02 75);
+  --pass: oklch(0.72 0.17 155);
+  --warn: oklch(0.75 0.14 75);
+  --progress: oklch(0.45 0.02 250);
+}
+
+@layer utilities {
+  .text-display {
+    @apply font-heading text-3xl font-medium tracking-tight text-foreground sm:text-4xl;
+  }
+  .text-label {
+    @apply text-[11px] font-medium uppercase tracking-widest text-muted-foreground;
+  }
+  .text-body {
+    @apply text-base leading-relaxed text-muted-foreground;
+  }
+  .practice-question {
+    @apply font-heading text-[1.625rem] font-medium leading-[1.35] tracking-tight text-foreground sm:text-[1.875rem];
+  }
+  .thinking-surface {
+    @apply relative overflow-hidden rounded-2xl border border-border/45 bg-muted/20 shadow-[inset_0_1px_0_0_oklch(1_0_0/4%)] transition-[border-color,background-color,box-shadow] duration-300 ease-out;
+  }
+  .thinking-surface:focus-within {
+    @apply border-primary/20 bg-muted/30 shadow-sm ring-1 ring-primary/10;
+  }
+  .thinking-surface--voice-active {
+    @apply border-primary/30 ring-1 ring-primary/15;
+  }
+}
+
+@keyframes voice-wave {
+  0%,
+  100% {
+    height: 0.35rem;
+    opacity: 0.45;
+  }
+  50% {
+    height: 2.25rem;
+    opacity: 1;
+  }
+}
+
+@keyframes voice-overlay-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 oklch(0.72 0.12 155 / 0%);
+  }
+  50% {
+    box-shadow: inset 0 0 48px 0 oklch(0.72 0.12 155 / 8%);
+  }
+}
+
+@keyframes voice-transcribe-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes voice-transcribe-pulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes voice-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.voice-overlay-backdrop {
+  background: oklch(0.145 0 0 / 72%);
+  backdrop-filter: blur(6px);
+}
+
+.voice-overlay-listening .voice-overlay-backdrop {
+  animation: voice-overlay-pulse 2.4s ease-in-out infinite;
+}
+
+.voice-overlay-transcribing .voice-overlay-backdrop {
+  background: linear-gradient(
+    105deg,
+    oklch(0.145 0 0 / 78%) 0%,
+    oklch(0.22 0.02 155 / 55%) 45%,
+    oklch(0.145 0 0 / 78%) 90%
+  );
+  background-size: 200% 100%;
+  animation: voice-shimmer 2.2s ease-in-out infinite;
+}
+
+.voice-wave-bar {
+  height: 0.35rem;
+  animation: voice-wave 0.9s ease-in-out infinite;
+}
+
+.voice-transcribe-orbit {
+  animation: voice-transcribe-spin 2.8s linear infinite;
+}
+
+.voice-transcribe-orbit--delayed {
+  animation-duration: 1.6s;
+  animation-direction: reverse;
+}
+
+.voice-transcribe-dot {
+  animation: voice-transcribe-pulse 1.2s ease-in-out infinite;
+}
+
+.voice-mic-pulse {
+  animation: voice-mic-ring 1.6s ease-out infinite;
+}
+
+@keyframes voice-mic-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* Ambient welcome / marketing atmosphere */
+.ambient-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.4;
+}
+
+.ambient-glow-secondary {
+  background: radial-gradient(
+    ellipse 80% 60% at 50% -10%,
+    oklch(0.45 0.04 155 / 14%),
+    transparent 55%
+  );
+}
+
+.ambient-vignette {
+  background: radial-gradient(
+    ellipse 90% 80% at 50% 50%,
+    transparent 40%,
+    oklch(0.1 0 0 / 55%) 100%
+  );
+}
+
+@keyframes ambient-float {
+  0%,
+  100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.03;
+  }
+  50% {
+    transform: translateY(-6px) translateX(3px);
+    opacity: 0.06;
+  }
+}
+
+.ambient-float-word {
+  animation: ambient-float 14s ease-in-out infinite;
+}
+
+.auth-surface {
+  @apply rounded-2xl border border-border/50 bg-card/80 shadow-[0_1px_0_0_oklch(1_0_0/6%),0_24px_48px_-24px_oklch(0_0_0/50%)] backdrop-blur-md transition-[border-color,box-shadow,transform] duration-300 ease-out;
+}
+
+.auth-surface:hover {
+  @apply border-border/70 shadow-[0_1px_0_0_oklch(1_0_0/8%),0_28px_56px_-20px_oklch(0_0_0/55%)];
+}
+
+.auth-surface:focus-within {
+  @apply border-primary/25 ring-1 ring-primary/10;
+}
+
+.learn-capture-surface {
+  @apply overflow-hidden rounded-2xl border border-border/50 bg-card/90 shadow-[0_1px_0_0_oklch(1_0_0/5%),0_16px_40px_-28px_oklch(0_0_0/45%)] transition-[border-color,box-shadow,transform] duration-300 ease-out;
+}
+
+.learn-capture-surface:focus-within {
+  @apply border-primary/20 shadow-[0_1px_0_0_oklch(1_0_0/6%),0_20px_48px_-24px_oklch(0.55_0.06_155/15%)] ring-1 ring-primary/10;
+}
+
+.learn-chip {
+  @apply rounded-full border border-border/50 bg-muted/30 px-3 py-1.5 text-sm text-muted-foreground transition-[transform,background-color,border-color,color,box-shadow] duration-200 ease-out;
+}
+
+.learn-chip:hover {
+  @apply -translate-y-px border-border/80 bg-muted/50 text-foreground shadow-sm;
+}
+
+.learn-chip:active {
+  @apply translate-y-0;
+}
+
+.progress-card {
+  @apply transition-[transform,box-shadow,border-color] duration-300 ease-out;
+}
+
+.progress-card:hover {
+  @apply -translate-y-0.5 border-border/70 shadow-[0_12px_32px_-20px_oklch(0_0_0/50%)];
+}
+
+@keyframes placeholder-fade {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.placeholder-breathe::placeholder {
+  animation: placeholder-fade 4s ease-in-out infinite;
+}
+
+@keyframes explanation-highlight-fade {
+  0% {
+    background-color: oklch(0.72 0.12 155 / 35%);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.explanation-highlight {
+  border-radius: 0.2em;
+  animation: explanation-highlight-fade 2s ease-out forwards;
+}
+
+.phase-fade {
+  transition: opacity 150ms ease;
+}
+
+.phase-fade-out {
+  opacity: 0;
 }
 
 @layer base {
@@ -123,6 +378,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   html {
     @apply font-sans;
